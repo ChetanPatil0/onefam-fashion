@@ -1,0 +1,583 @@
+// OneFam Fashion - Complete Prisma Schema
+// PostgreSQL with UUID primary keys and comprehensive relational models
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ==================== AUTH ====================
+
+model AdminUser {
+  id             String               @id @default(uuid()) @db.Uuid
+  email          String               @unique
+  passwordHash   String               @map("password_hash")
+  name           String?
+  role           String               @default("ADMIN")
+  isActive       Boolean              @default(true) @map("is_active")
+  createdAt      DateTime             @default(now()) @map("created_at")
+  updatedAt      DateTime             @updatedAt @map("updated_at")
+  sessions       AdminSession[]
+  passwordResets PasswordResetToken[]
+  auditLogs      AuditLog[]
+
+  @@map("admin_users")
+}
+
+model AdminSession {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash")
+  expiresAt DateTime  @map("expires_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+  user      AdminUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("admin_sessions")
+}
+
+model PasswordResetToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash")
+  expiresAt DateTime  @map("expires_at")
+  usedAt    DateTime? @map("used_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+  user      AdminUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("password_reset_tokens")
+}
+
+// ==================== CATALOGUE ====================
+
+model Category {
+  id             String              @id @default(uuid()) @db.Uuid
+  name           String
+  slug           String              @unique
+  description    String?
+  imagePath      String?             @map("image_path")
+  parentId       String?             @map("parent_id") @db.Uuid
+  displayOrder   Int                 @default(0) @map("display_order")
+  isActive       Boolean             @default(true) @map("is_active")
+  seoTitle       String?             @map("seo_title")
+  seoDescription String?             @map("seo_description")
+  createdAt      DateTime            @default(now()) @map("created_at")
+  updatedAt      DateTime            @updatedAt @map("updated_at")
+
+  parent         Category?           @relation("CategoryHierarchy", fields: [parentId], references: [id])
+  children       Category[]          @relation("CategoryHierarchy")
+  products       Product[]
+  promotions     PromotionCategory[]
+
+  @@index([parentId])
+  @@index([slug])
+  @@map("categories")
+}
+
+model Product {
+  id               String               @id @default(uuid()) @db.Uuid
+  name             String
+  slug             String               @unique
+  sku              String?              @unique
+  shortDescription String?              @map("short_description")
+  description      String?
+  regularPrice     Decimal              @map("regular_price") @db.Decimal(10, 2)
+  discountPrice    Decimal?             @map("discount_price") @db.Decimal(10, 2)
+  categoryId       String?              @map("category_id") @db.Uuid
+  isFeatured       Boolean              @default(false) @map("is_featured")
+  isTrending       Boolean              @default(false) @map("is_trending")
+  isNewArrival     Boolean              @default(false) @map("is_new_arrival")
+  status           ProductStatus        @default(DRAFT)
+  seoTitle         String?              @map("seo_title")
+  seoDescription   String?              @map("seo_description")
+  createdAt        DateTime             @default(now()) @map("created_at")
+  updatedAt        DateTime             @updatedAt @map("updated_at")
+
+  category           Category?            @relation(fields: [categoryId], references: [id])
+  images             ProductImage[]
+  variants           ProductVariant[]
+  collectionProducts CollectionProduct[]
+  promotionProducts  PromotionProduct[]
+  orderItems         OrderItem[]
+
+  @@index([categoryId])
+  @@index([slug])
+  @@index([status])
+  @@index([status, isNewArrival, createdAt])
+  @@index([status, isTrending, createdAt])
+  @@index([status, isFeatured, createdAt])
+  @@index([status, categoryId])
+  @@map("products")
+}
+
+enum ProductStatus {
+  DRAFT
+  PUBLISHED
+  UNPUBLISHED
+}
+
+model ProductImage {
+  id        String   @id @default(uuid()) @db.Uuid
+  productId String   @map("product_id") @db.Uuid
+  path      String
+  altText   String?  @map("alt_text")
+  isPrimary Boolean  @default(false) @map("is_primary")
+  sortOrder Int      @default(0) @map("sort_order")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+  @@map("product_images")
+}
+
+model ProductVariant {
+  id            String      @id @default(uuid()) @db.Uuid
+  productId     String      @map("product_id") @db.Uuid
+  sku           String?     @unique
+  size          String?
+  color         String?
+  colorHex      String?     @map("color_hex")
+  priceOverride Decimal?    @map("price_override") @db.Decimal(10, 2)
+  isAvailable   Boolean     @default(true) @map("is_available")
+  stock         Int?        @default(0)
+  createdAt     DateTime    @default(now()) @map("created_at")
+  updatedAt     DateTime    @updatedAt @map("updated_at")
+
+  product       Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  orderItems    OrderItem[]
+
+  @@index([productId])
+  @@map("product_variants")
+}
+
+model Collection {
+  id             String                @id @default(uuid()) @db.Uuid
+  title          String
+  slug           String                @unique
+  description    String?
+  coverImage     String?               @map("cover_image")
+  isActive       Boolean               @default(true) @map("is_active")
+  seoTitle       String?               @map("seo_title")
+  seoDescription String?               @map("seo_description")
+  createdAt      DateTime              @default(now()) @map("created_at")
+  updatedAt      DateTime              @updatedAt @map("updated_at")
+
+  products       CollectionProduct[]
+  promotions     PromotionCollection[]
+
+  @@index([slug])
+  @@map("collections")
+}
+
+model CollectionProduct {
+  id           String     @id @default(uuid()) @db.Uuid
+  collectionId String     @map("collection_id") @db.Uuid
+  productId    String     @map("product_id") @db.Uuid
+  sortOrder    Int        @default(0) @map("sort_order")
+
+  collection   Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  product      Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([collectionId, productId])
+  @@index([collectionId])
+  @@index([productId])
+  @@map("collection_products")
+}
+
+// ==================== CUSTOMERS & ORDERS ====================
+
+model Customer {
+  id              String      @id @default(uuid()) @db.Uuid
+  name            String
+  email           String
+  phone           String
+  alternatePhone  String?     @map("alternate_phone")
+  billingAddress  String?     @map("billing_address")
+  shippingAddress String?     @map("shipping_address")
+  createdAt       DateTime    @default(now()) @map("created_at")
+  updatedAt       DateTime    @updatedAt @map("updated_at")
+
+  orders          Order[]
+
+  @@index([email])
+  @@index([phone])
+  @@map("customers")
+}
+
+model Order {
+  id             String          @id @default(uuid()) @db.Uuid
+  orderRef       String          @unique @map("order_ref") // Random non-guessable public code (e.g. OFF-2026-X8R4P)
+  customerId     String          @map("customer_id") @db.Uuid
+  status         OrderStatus     @default(PENDING_CONFIRMATION)
+  paymentStatus  PaymentStatus   @default(UNPAID) @map("payment_status")
+
+  subtotal       Decimal         @default(0) @db.Decimal(10, 2)
+  discount       Decimal         @default(0) @db.Decimal(10, 2)
+  shipping       Decimal         @default(0) @db.Decimal(10, 2)
+  tax            Decimal         @default(0) @db.Decimal(10, 2)
+  total          Decimal         @default(0) @db.Decimal(10, 2)
+  amountPaid     Decimal         @default(0) @map("amount_paid") @db.Decimal(10, 2)
+  balanceDue     Decimal         @default(0) @map("balance_due") @db.Decimal(10, 2)
+
+  customerNotes  String?         @map("customer_notes")
+  adminNotes     String?         @map("admin_notes")
+  shippingCarrier String?        @map("shipping_carrier")
+  trackingNumber String?         @map("tracking_number")
+
+  createdAt      DateTime        @default(now()) @map("created_at")
+  updatedAt      DateTime        @updatedAt @map("updated_at")
+
+  customer       Customer        @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  items          OrderItem[]
+  statusHistory  OrderStatusHistory[]
+  payments       Payment[]
+  invoices       Invoice[]
+  notifications  EmailNotification[]
+
+  @@index([orderRef])
+  @@index([customerId])
+  @@index([status])
+  @@index([paymentStatus])
+  @@index([createdAt])
+  @@map("orders")
+}
+
+enum OrderStatus {
+  PENDING_CONFIRMATION
+  CONFIRMED
+  PROCESSING
+  PACKED
+  SHIPPED
+  OUT_FOR_DELIVERY
+  DELIVERED
+  CANCELLED
+  RETURNED
+}
+
+enum PaymentStatus {
+  UNPAID
+  PARTIALLY_PAID
+  PAID
+  REFUNDED
+  PARTIALLY_REFUNDED
+}
+
+model OrderItem {
+  id             String          @id @default(uuid()) @db.Uuid
+  orderId        String          @map("order_id") @db.Uuid
+  productId      String?         @map("product_id") @db.Uuid
+  variantId      String?         @map("variant_id") @db.Uuid
+  productName    String          @map("product_name")
+  sku            String?
+  size           String?
+  color          String?
+  unitPrice      Decimal         @map("unit_price") @db.Decimal(10, 2)
+  quantity       Int             @default(1)
+  totalPrice     Decimal         @map("total_price") @db.Decimal(10, 2)
+
+  order          Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product        Product?        @relation(fields: [productId], references: [id], onDelete: SetNull)
+  variant        ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+
+  @@index([orderId])
+  @@index([productId])
+  @@map("order_items")
+}
+
+model OrderStatusHistory {
+  id        String      @id @default(uuid()) @db.Uuid
+  orderId   String      @map("order_id") @db.Uuid
+  status    OrderStatus
+  note      String?
+  changedBy String?     @map("changed_by")
+  createdAt DateTime    @default(now()) @map("created_at")
+
+  order     Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+  @@map("order_status_history")
+}
+
+model Payment {
+  id             String        @id @default(uuid()) @db.Uuid
+  orderId        String        @map("order_id") @db.Uuid
+  amount         Decimal       @db.Decimal(10, 2)
+  method         PaymentMethod @default(UPI)
+  reference      String?       // Transaction ID / UTR
+  notes          String?
+  isRefund       Boolean       @default(false) @map("is_refund")
+  paymentDate    DateTime      @default(now()) @map("payment_date")
+  createdAt      DateTime      @default(now()) @map("created_at")
+
+  order          Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+  @@map("payments")
+}
+
+enum PaymentMethod {
+  CASH
+  UPI
+  BANK_TRANSFER
+  OTHER
+}
+
+// ==================== INVOICES & TEMPLATES ====================
+
+model Invoice {
+  id             String    @id @default(uuid()) @db.Uuid
+  invoiceNumber  String    @unique @map("invoice_number") // e.g. INV-2026-0001
+  orderId        String    @map("order_id") @db.Uuid
+  invoiceDate    DateTime  @default(now()) @map("invoice_date")
+  subtotal       Decimal   @db.Decimal(10, 2)
+  discount       Decimal   @default(0) @db.Decimal(10, 2)
+  tax            Decimal   @default(0) @db.Decimal(10, 2)
+  shipping       Decimal   @default(0) @db.Decimal(10, 2)
+  total          Decimal   @db.Decimal(10, 2)
+  amountPaid     Decimal   @default(0) @map("amount_paid") @db.Decimal(10, 2)
+  balanceDue     Decimal   @default(0) @map("balance_due") @db.Decimal(10, 2)
+  pdfPath        String?   @map("pdf_path")
+  templateId     String?   @map("template_id") @db.Uuid
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  order          Order            @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  template       InvoiceTemplate? @relation(fields: [templateId], references: [id], onDelete: SetNull)
+
+  @@index([orderId])
+  @@index([invoiceNumber])
+  @@map("invoices")
+}
+
+model InvoiceTemplate {
+  id           String    @id @default(uuid()) @db.Uuid
+  name         String
+  isDefault    Boolean   @default(false) @map("is_default")
+  type         String    @default("VISUAL") // VISUAL or CUSTOM_HTML
+  visualConfig Json?     @map("visual_config") // Store colors, logo, font sizes, section toggles
+  customHtml   String?   @map("custom_html") @db.Text
+  customCss    String?   @map("custom_css") @db.Text
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  invoices     Invoice[]
+
+  @@map("invoice_templates")
+}
+
+// ==================== MARKETING & BANNERS ====================
+
+model HeroSlide {
+  id               String    @id @default(uuid()) @db.Uuid
+  title            String
+  subtitle         String?
+  description      String?
+  primaryCtaText   String?   @map("primary_cta_text")
+  primaryCtaUrl    String?   @map("primary_cta_url")
+  secondaryCtaText String?   @map("secondary_cta_text")
+  secondaryCtaUrl  String?   @map("secondary_cta_url")
+  desktopImage     String    @map("desktop_image")
+  mobileImage      String?   @map("mobile_image")
+  sortOrder        Int       @default(0) @map("sort_order")
+  isActive         Boolean   @default(true) @map("is_active")
+  startDate        DateTime? @map("start_date")
+  endDate          DateTime? @map("end_date")
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+
+  @@index([sortOrder])
+  @@map("hero_slides")
+}
+
+model Banner {
+  id          String    @id @default(uuid()) @db.Uuid
+  title       String
+  description String?
+  image       String
+  link        String?
+  placement   String    @default("HOME_MIDDLE") // HOME_TOP, HOME_MIDDLE, HOME_BOTTOM, CATEGORY_HEADER
+  sortOrder   Int       @default(0) @map("sort_order")
+  isActive    Boolean   @default(true) @map("is_active")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  @@map("banners")
+}
+
+model Promotion {
+  id              String                @id @default(uuid()) @db.Uuid
+  name            String
+  description     String?
+  discountType    DiscountType          @map("discount_type")
+  discountValue   Decimal               @map("discount_value") @db.Decimal(10, 2)
+  minPurchase     Decimal?              @map("min_purchase") @db.Decimal(10, 2)
+  maxDiscount     Decimal?              @map("max_discount") @db.Decimal(10, 2)
+  startDate       DateTime?             @map("start_date")
+  endDate         DateTime?             @map("end_date")
+  isActive        Boolean               @default(true) @map("is_active")
+  bannerImage     String?               @map("banner_image")
+  ctaText         String?               @map("cta_text")
+  ctaUrl          String?               @map("cta_url")
+  createdAt       DateTime              @default(now()) @map("created_at")
+  updatedAt       DateTime              @updatedAt @map("updated_at")
+
+  products        PromotionProduct[]
+  categories      PromotionCategory[]
+  collections     PromotionCollection[]
+
+  @@map("promotions")
+}
+
+enum DiscountType {
+  PERCENTAGE
+  FIXED
+}
+
+model PromotionProduct {
+  id          String    @id @default(uuid()) @db.Uuid
+  promotionId String    @map("promotion_id") @db.Uuid
+  productId   String    @map("product_id") @db.Uuid
+
+  promotion   Promotion @relation(fields: [promotionId], references: [id], onDelete: Cascade)
+  product     Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([promotionId, productId])
+  @@map("promotion_products")
+}
+
+model PromotionCategory {
+  id          String    @id @default(uuid()) @db.Uuid
+  promotionId String    @map("promotion_id") @db.Uuid
+  categoryId  String    @map("category_id") @db.Uuid
+
+  promotion   Promotion @relation(fields: [promotionId], references: [id], onDelete: Cascade)
+  category    Category  @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@unique([promotionId, categoryId])
+  @@map("promotion_categories")
+}
+
+model PromotionCollection {
+  id           String     @id @default(uuid()) @db.Uuid
+  promotionId  String     @map("promotion_id") @db.Uuid
+  collectionId String     @map("collection_id") @db.Uuid
+
+  promotion    Promotion  @relation(fields: [promotionId], references: [id], onDelete: Cascade)
+  collection   Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+
+  @@unique([promotionId, collectionId])
+  @@map("promotion_collections")
+}
+
+model HomepageSection {
+  id          String   @id @default(uuid()) @db.Uuid
+  sectionType String   @map("section_type") // HERO, FEATURED_CATEGORIES, NEW_ARRIVALS, TRENDING, COLLECTIONS, PROMO_BANNER, BRAND_STORY
+  heading     String?
+  subheading  String?
+  description String?
+  image       String?
+  ctaLabel    String?  @map("cta_label")
+  ctaUrl      String?  @map("cta_url")
+  sortOrder   Int      @default(0) @map("sort_order")
+  isVisible   Boolean  @default(true) @map("is_visible")
+  config      Json?
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@map("homepage_sections")
+}
+
+// ==================== VERIFICATION & NOTIFICATIONS ====================
+
+model OrderTrackingVerification {
+  id        String    @id @default(uuid()) @db.Uuid
+  email     String
+  code      String    // 6 digit OTP
+  token     String    @unique // Expiring URL token
+  expiresAt DateTime  @map("expires_at")
+  verifiedAt DateTime? @map("verified_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  @@index([email])
+  @@index([token])
+  @@map("order_tracking_verifications")
+}
+
+model EmailNotification {
+  id           String             @id @default(uuid()) @db.Uuid
+  orderId      String?            @map("order_id") @db.Uuid
+  recipient    String
+  subject      String
+  templateName String             @map("template_name")
+  status       NotificationStatus @default(PENDING)
+  errorMessage String?            @map("error_message")
+  sentAt       DateTime?          @map("sent_at")
+  createdAt    DateTime           @default(now()) @map("created_at")
+
+  order        Order?             @relation(fields: [orderId], references: [id], onDelete: SetNull)
+
+  @@index([recipient])
+  @@index([status])
+  @@map("email_notifications")
+}
+
+enum NotificationStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+// ==================== SETTINGS & AUDIT ====================
+
+model StoreSettings {
+  id              String   @id @default(uuid()) @db.Uuid
+  storeName       String   @default("OneFam Fashion") @map("store_name")
+  logoUrl         String?  @map("logo_url")
+  supportEmail    String?  @map("support_email")
+  supportPhone    String?  @map("support_phone")
+  whatsappNumber  String?  @default("919876543210") @map("whatsapp_number")
+  address         String?
+  gstNumber       String?  @map("gst_number")
+  currency        String   @default("INR")
+  currencySymbol  String   @default("₹") @map("currency_symbol")
+  instagramUrl    String?  @map("instagram_url")
+  facebookUrl     String?  @map("facebook_url")
+  announcementBar String?  @default("🎉 Exclusive Online Offer: Free Shipping on all confirmed orders across India!") @map("announcement_bar")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  @@map("store_settings")
+}
+
+model AuditLog {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String?   @map("user_id") @db.Uuid
+  action    String
+  entity    String
+  entityId  String?   @map("entity_id")
+  details   Json?
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  user      AdminUser? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([entity, entityId])
+  @@map("audit_logs")
+}
+
+model FileCleanupTask {
+  id        String   @id @default(uuid()) @db.Uuid
+  filePath  String   @map("file_path")
+  reason    String?
+  status    String   @default("PENDING") // PENDING, COMPLETED, FAILED
+  attempts  Int      @default(0)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("file_cleanup_tasks")
+}
