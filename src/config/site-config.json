@@ -1,0 +1,82 @@
+{
+  "brand": {
+    "name": "OneFam Fashion",
+    "legalName": "OneFam Fashion Private Limited",
+    "shortName": "OneFam",
+    "tagline": "Modern Family Fashion & Ready-to-Wear",
+    "description": "Contemporary ready-to-wear silhouettes across Men, Women and Kids crafted in breathable natural textiles with dedicated customer support.",
+    "slogan": "Elegance for Every Generation",
+    "currency": "INR",
+    "currencySymbol": "₹"
+  },
+  "contact": {
+    "supportEmail": "care@onefamfashion.com",
+    "whatsappNumber": "919876543210",
+    "whatsappDisplay": "+91 98765 43210",
+    "operatingHours": "Monday – Saturday: 10:00 AM – 8:00 PM IST",
+    "operatingHoursShort": "Mon–Sat, 10 AM – 8 PM IST",
+    "storeModel": "100% Online Digital Boutique (No Physical Stores or Warehouses)",
+    "registeredRegion": "Bengaluru, Karnataka, India",
+    "country": "India",
+    "countryCode": "+91"
+  },
+  "social": {
+    "instagram": "https://instagram.com/onefamfashion",
+    "facebook": "https://facebook.com/onefamfashion",
+    "whatsapp": "https://wa.me/919876543210",
+    "twitter": "https://twitter.com/onefamfashion",
+    "youtube": "https://youtube.com/@onefamfashion",
+    "pinterest": "https://pinterest.com/onefamfashion"
+  },
+  "images": {
+    "logo": {
+      "light": "/logo/OneFamFashionDarkLogo.webp",
+      "dark": "/logo/OneFamFashionWhiteLogo.webp",
+      "symbol": "/logo/OneFamFashionDarkSymbol.webp",
+      "symbolLight": "/logo/OneFamFashionDarkSymbol.webp",
+      "symbolDark": "/logo/OneFamFashionDarkSymbol.webp"
+    },
+    "icons": {
+      "favicon": "/logo/OneFamFashionDarkSymbol.webp",
+      "icon": "/logo/OneFamFashionDarkSymbol.webp",
+      "appleTouchIcon": "/logo/OneFamFashionDarkSymbol.webp"
+    },
+    "ogImage": "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&q=85&w=1200&h=630",
+    "placeholders": {
+      "product": "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&q=80&w=1000",
+      "category": "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&q=80&w=1000",
+      "avatar": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=300"
+    },
+    "banners": {
+      "heroDesktop": "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&q=85&w=1920",
+      "heroMobile": "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&q=80&w=800",
+      "men": "https://images.unsplash.com/photo-1617137984095-74e4e5e3613f?auto=format&fit=crop&q=80&w=1200",
+      "women": "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&q=80&w=1200",
+      "kids": "https://images.unsplash.com/photo-1514090458221-65bb69cf63e6?auto=format&fit=crop&q=80&w=1200",
+      "about": "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&q=80&w=1600"
+    }
+  },
+  "seo": {
+    "siteUrl": "https://onefamfashion.com",
+    "defaultTitle": "OneFam Fashion | Modern Ready-to-Wear for Men, Women & Kids",
+    "titleTemplate": "%s | OneFam Fashion",
+    "keywords": [
+      "OneFam Fashion",
+      "family clothing online India",
+      "men linen clothing",
+      "women luxury dresses",
+      "kids festive clothing",
+      "ready to wear fashion",
+      "online clothing brand India",
+      "breathable natural fabrics"
+    ],
+    "author": "OneFam Fashion Design Studio",
+    "creator": "OneFam Fashion",
+    "publisher": "OneFam Fashion Private Limited",
+    "twitterHandle": "@onefamfashion",
+    "themeColor": "#7137C8",
+    "backgroundColor": "#FAF9F5",
+    "locale": "en_IN"
+  }
+}
+
