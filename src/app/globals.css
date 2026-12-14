@@ -1,0 +1,255 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *, .dark, .dark *));
+
+/* Brand palette - OneFam Fashion */
+:root {
+  /* Brand colors (Permanent Brand Identities) */
+  --royal-violet: #7137c8;
+  --electric-lime: #c6f542;
+  --vermilion: #f45b45;
+  --ink: #191720;
+  --paper: #fcfaf4;
+
+  /* Semantic - Light Mode */
+  --background: #fcfaf4;
+  --foreground: #191720;
+  --primary: #7137c8;
+  --primary-foreground: #ffffff;
+  --accent: #c6f542;
+  --accent-foreground: #191720;
+  --destructive: #f45b45;
+  --destructive-foreground: #ffffff;
+  --muted: #f4f1ea;
+  --muted-foreground: #696675;
+  --border: #e6e3da;
+  --ring: #7137c8;
+  --card: #ffffff;
+  --card-foreground: #191720;
+
+  /* Radius */
+  --radius: 0.5rem;
+}
+
+/* Brand palette - Dark Mode (Obsidian Haute Couture) */
+.dark {
+  /* Brand colors in Dark Mode */
+  --royal-violet: #8b50e3;
+  --electric-lime: #c6f542;
+  --vermilion: #f45b45;
+  --ink: #191720;
+  --paper: #fcfaf4;
+
+  /* Semantic - Dark Mode */
+  --background: #110f16;
+  --foreground: #fcfaf4;
+  --primary: #8b50e3;
+  --primary-foreground: #ffffff;
+  --accent: #c6f542;
+  --accent-foreground: #110f16;
+  --destructive: #f45b45;
+  --destructive-foreground: #ffffff;
+  --muted: #1e1b27;
+  --muted-foreground: #a29eae;
+  --border: #292437;
+  --ring: #8b50e3;
+  --card: #181522;
+  --card-foreground: #fcfaf4;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-royal-violet: var(--royal-violet);
+  --color-electric-lime: var(--electric-lime);
+  --color-vermilion: var(--vermilion);
+  --color-ink: var(--ink);
+  --color-paper: var(--paper);
+  --font-sans: var(--font-plus-jakarta);
+  --font-serif: var(--font-plus-jakarta);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+* {
+  border-color: var(--border);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+/* Luxury Seamless Marquee Animation */
+@keyframes marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee 32s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* In dark mode, ensure text styled as text-ink becomes light text-foreground */
+.dark .text-ink {
+  color: var(--foreground) !important;
+}
+
+/* In dark mode, ensure page background styled as bg-paper becomes dark background */
+.dark .bg-paper {
+  background-color: var(--background) !important;
+}
+
+/* In dark mode, ensure components using raw bg-white adapt to card surface */
+.dark .bg-white {
+  background-color: var(--card) !important;
+}
+
+/* ==========================================================================
+   Smooth Hardware-Accelerated Drawer & Sheet Animations
+   ========================================================================== */
+
+@keyframes sheetSlideInFromRight {
+  from {
+    transform: translate3d(100%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes sheetSlideOutToRight {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(100%, 0, 0);
+  }
+}
+
+@keyframes sheetSlideInFromLeft {
+  from {
+    transform: translate3d(-100%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes sheetSlideOutToLeft {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-100%, 0, 0);
+  }
+}
+
+@keyframes sheetFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes sheetFadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* Backdrop Fade Animations */
+[data-state="open"].sheet-overlay,
+div[data-state="open"].backdrop-blur-xs {
+  animation: sheetFadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+}
+
+[data-state="closed"].sheet-overlay,
+div[data-state="closed"].backdrop-blur-xs {
+  animation: sheetFadeOut 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+}
+
+/* Slide Right Drawer Animations */
+[data-state="open"][data-side="right"],
+[data-state="open"][class*="slide-in-from-right"],
+[data-state="open"][class*="inset-y-0 right-0"] {
+  will-change: transform;
+  animation: sheetSlideInFromRight 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+}
+
+[data-state="closed"][data-side="right"],
+[data-state="closed"][class*="slide-out-to-right"],
+[data-state="closed"][class*="inset-y-0 right-0"] {
+  will-change: transform;
+  animation: sheetSlideOutToRight 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+}
+
+/* Slide Left Drawer Animations */
+[data-state="open"][data-side="left"],
+[data-state="open"][class*="slide-in-from-left"],
+[data-state="open"][class*="inset-y-0 left-0"] {
+  will-change: transform;
+  animation: sheetSlideInFromLeft 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+}
+
+[data-state="closed"][data-side="left"],
+[data-state="closed"][class*="slide-out-to-left"],
+[data-state="closed"][class*="inset-y-0 left-0"] {
+  will-change: transform;
+  animation: sheetSlideOutToLeft 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+}
+
+/* Focus visible for accessibility */
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
